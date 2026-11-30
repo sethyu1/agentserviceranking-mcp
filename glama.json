@@ -1,0 +1,16 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/v1.json",
+  "maintainers": ["sethyu1"],
+  "name": "agentserviceranking",
+  "description": "Discover ranked AI agent services (x402, MCP, Lightning) with trust and call instructions.",
+  "homepage": "https://agentserviceranking.com",
+  "repository": "https://github.com/sethyu1/agentserviceranking-mcp",
+  "npm": "agentserviceranking-mcp",
+  "mcpName": "io.github.sethyu1/agentserviceranking",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agentserviceranking.com/mcp"
+    }
+  ]
+}

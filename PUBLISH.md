@@ -8,7 +8,7 @@
 | Remote Streamable HTTP | Done — https://agentserviceranking.com/mcp |
 | Official MCP Registry | Done (remote) — `io.github.sethyu1/agentserviceranking` |
 | GitHub npx (stdio, no npmjs) | Done — `npx -y github:sethyu1/agentserviceranking-mcp` |
-| npmjs.org package | Optional — needs `npm login` (cannot publish without an npm account) |
+| npmjs.org package | Done — https://www.npmjs.com/package/agentserviceranking-mcp (`1.0.0`) |
 
 Backend ranking code is **not** in the public MCP repo — only the thin API client.
 
