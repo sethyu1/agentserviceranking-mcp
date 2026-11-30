@@ -1,43 +1,98 @@
-# Marketplace listing checklist
+# Where / how to submit ASR MCP
 
-Official Registry + npm + remote are already live. Use this for host directories.
+You already have Registry + npm + remote. These are **manual web forms / PRs**.
 
-## Ready assets
+Copy/paste pitch:
 
-| Asset | Path / URL |
+> Agent Service Ranking MCP — discover ranked x402 / Lightning / MCP services with rail-confirmed trust and call instructions. Remote: https://agentserviceranking.com/mcp · npm: `npx -y agentserviceranking-mcp` · Registry: `io.github.sethyu1/agentserviceranking`
+
+---
+
+## 1) Glama (easiest, often minutes)
+
+**Where:** https://glama.ai/mcp/servers → **Add MCP Server**  
+(FAQ: https://glama.ai/mcp/faq)
+
+**Steps:**
+1. Sign in with **GitHub** (`sethyu1`)
+2. Click **Add MCP Server**
+3. Paste repo: `https://github.com/sethyu1/agentserviceranking-mcp`
+4. Name: `Agent Service Ranking`  
+   Description: use the pitch above
+5. Wait for Glama’s build/scan
+
+**Claim ownership:** `glama.json` is already in the repo root (`maintainers: ["sethyu1"]`). After listing appears, use **Claim ownership** if offered.
+
+**Note:** Glama prefers a buildable stdio server. If the OSS scan fails, also submit the **hosted connector** URL: `https://agentserviceranking.com/mcp` (Glama “connectors” path for hosted endpoints).
+
+---
+
+## 2) Cline Marketplace (PR)
+
+**Where:** https://github.com/cline/marketplace  
+**Guide:** https://github.com/cline/marketplace/blob/main/CONTRIBUTING.md
+
+**Steps:**
+1. Fork `cline/marketplace`
+2. Add folder: `registry/mcps/agentserviceranking/entry.json`
+3. Example `entry.json`:
+
+```json
+{
+  "$schema": "../../../schemas/mcp.schema.json",
+  "id": "agentserviceranking",
+  "type": "mcp",
+  "name": "Agent Service Ranking",
+  "tagline": "Ranked x402 / Lightning / MCP discovery with rail-confirmed trust",
+  "description": "Discover and compare AI agent services (x402, MPP, L402, Lightning, Nostr, MCP) with verification levels and call instructions. Thin client over https://agentserviceranking.com.",
+  "author": { "name": "Agent Service Ranking", "url": "https://agentserviceranking.com" },
+  "homepage": "https://agentserviceranking.com",
+  "repo": "https://github.com/sethyu1/agentserviceranking-mcp",
+  "tags": ["research", "software"],
+  "license": "MIT",
+  "verified": false,
+  "install": {
+    "args": [
+      "agentserviceranking",
+      "--transport",
+      "http",
+      "https://agentserviceranking.com/mcp"
+    ]
+  }
+}
+```
+
+4. Run `npm run validate` in that repo
+5. Open a PR
+
+**Legacy option:** issue on https://github.com/cline/mcp-marketplace with repo URL + point at `llms-install.md`.
+
+---
+
+## 3) Cursor Marketplace (plugin + form)
+
+**Where to submit:** https://cursor.com/marketplace/publish  
+**Docs:** https://cursor.com/docs/plugins
+
+**Steps:**
+1. Use (or create) a small public plugin repo with:
+   - `.cursor-plugin/plugin.json`
+   - `mcp.json` pointing at ASR (remote URL or `npx -y agentserviceranking-mcp`)
+   - README + logo
+2. Test locally under `~/.cursor/plugins/local`
+3. Submit the **repo URL** at https://cursor.com/marketplace/publish
+4. Wait for manual review (often days–weeks; don’t double-submit)
+
+**Faster community path:** list on https://cursor.directory with the same install snippets (no Cursor review).
+
+---
+
+## Already done (no submit needed)
+
+| Channel | URL |
 | --- | --- |
-| Registry | `io.github.sethyu1/agentserviceranking` |
+| Official MCP Registry | `io.github.sethyu1/agentserviceranking` |
 | npm | https://www.npmjs.com/package/agentserviceranking-mcp |
 | Remote MCP | https://agentserviceranking.com/mcp |
 | GitHub | https://github.com/sethyu1/agentserviceranking-mcp |
-| Install markdown | [llms-install.md](./llms-install.md) |
-| Glama claim file | [glama.json](./glama.json) |
-| Human/agent guide | https://agentserviceranking.com/blog/connect-asr-mcp |
-
-## Glama
-
-1. Sign in at https://glama.ai with GitHub (`sethyu1`)
-2. Claim / add the repo `sethyu1/agentserviceranking-mcp` (uses `glama.json`)
-3. Wait for build/scan — listing appears after a successful build
-
-## Cline
-
-1. Open https://github.com/cline/marketplace (or legacy mcp-marketplace)
-2. PR adding ASR with pointer to `llms-install.md` + registry name
-3. Or file an issue using the install markdown as the autonomous install recipe
-
-## Cursor Marketplace
-
-1. https://cursor.com/docs/plugins — submit a plugin repo or listing request
-2. Minimum viable: document MCP config using `npx -y agentserviceranking-mcp` or remote URL
-3. Community path: also list on cursor.directory with the same snippets
-
-## Claude Connectors / Anthropic directory
-
-1. Follow Claude Connectors / Software Directory submission
-2. Point at remote `https://agentserviceranking.com/mcp` when remote connectors are accepted
-3. Usage ranking improves after real installs — seed with docs + blog
-
-## Short pitch (copy/paste)
-
-> Agent Service Ranking MCP — discover ranked x402 / Lightning / MCP services with rail-confirmed trust and call instructions. Remote: https://agentserviceranking.com/mcp · npm: `npx -y agentserviceranking-mcp` · Registry: `io.github.sethyu1/agentserviceranking`
+| Site guide | https://agentserviceranking.com/blog/connect-asr-mcp |
