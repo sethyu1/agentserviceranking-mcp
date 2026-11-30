@@ -1,57 +1,52 @@
 # Publish checklist (four layers)
 
-## 1. GitHub (public thin client)
+## Status
 
-Repo: https://github.com/sethyu1/agentserviceranking-mcp
+| Layer | Status |
+| --- | --- |
+| GitHub public thin client | Done — https://github.com/sethyu1/agentserviceranking-mcp |
+| Remote Streamable HTTP | Done — https://agentserviceranking.com/mcp |
+| Official MCP Registry | Done (remote) — `io.github.sethyu1/agentserviceranking` |
+| npm stdio package | **Needs `npm login` then publish** (then re-publish registry with packages) |
 
-This repo contains **only** the MCP client (stdio + `server.json` + README).  
-The full ASR ranking backend stays in the private/monorepo app.
+Backend ranking code is **not** in the public MCP repo — only the thin API client.
 
-```bash
-# from packages/mcp after build
-gh repo create sethyu1/agentserviceranking-mcp --public --source=. --remote=mcp-origin --push
-```
+## 1. GitHub
 
-Or sync files into that repo and `git push`.
+https://github.com/sethyu1/agentserviceranking-mcp
 
-## 2. npm (stdio package)
+## 2. npm (remaining)
 
 ```bash
 cd packages/mcp
 pnpm run build
+npm login
 npm publish --access public
 ```
 
-Requires `npm login`. Package name: `agentserviceranking-mcp`.  
-`mcpName` in package.json must stay `io.github.sethyu1/agentserviceranking`.
+`mcpName` must stay `io.github.sethyu1/agentserviceranking`.
 
-## 3. Remote URL (hosted)
+Then re-publish registry so the `packages` entry is attached:
 
-Already deployed at:
+```bash
+mcp-publisher login github -token <PAT>
+mcp-publisher publish   # uses full server.json with packages + remotes
+```
+
+## 3. Remote URL
 
 ```text
 https://agentserviceranking.com/mcp
 ```
 
-Nginx must proxy `/mcp` to the API (see `deploy/patch-nginx-mcp.sh`).
-
-Smoke test:
-
 ```bash
 curl -sS -X POST https://agentserviceranking.com/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"smoke","version":"0.0.1"}}}'
 ```
 
 ## 4. Official MCP Registry
 
-Install publisher: https://github.com/modelcontextprotocol/registry
-
-```bash
-cd packages/mcp
-mcp-publisher login github
-mcp-publisher publish
-```
-
-`server.json` lists both the npm package and the remote Streamable HTTP URL.
+Already listed: https://registry.modelcontextprotocol.io  
+Name: `io.github.sethyu1/agentserviceranking`
