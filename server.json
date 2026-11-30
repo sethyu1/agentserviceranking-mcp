@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sethyu1/agentserviceranking",
+  "title": "Agent Service Ranking",
+  "description": "Discover ranked agent services (x402, MCP, Lightning) with trust and call instructions.",
+  "repository": {
+    "url": "https://github.com/sethyu1/agentserviceranking-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "agentserviceranking-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ASR_API_BASE",
+          "description": "ASR API origin (default https://agentserviceranking.com)",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "ASR_API_KEY",
+          "description": "Optional Bearer amc_* agent API key for metered quota",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agentserviceranking.com/mcp"
+    }
+  ]
+}

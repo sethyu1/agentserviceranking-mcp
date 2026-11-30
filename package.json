@@ -1,0 +1,62 @@
+{
+  "name": "agentserviceranking-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Agent Service Ranking — discover ranked x402/MCP/Lightning agent services via tools.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Agent Service Ranking",
+  "homepage": "https://agentserviceranking.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sethyu1/agentserviceranking-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sethyu1/agentserviceranking-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "x402",
+    "agent-discovery",
+    "agentserviceranking"
+  ],
+  "mcpName": "io.github.sethyu1/agentserviceranking",
+  "bin": {
+    "agentserviceranking-mcp": "./dist/stdio.js"
+  },
+  "main": "./dist/create-server.js",
+  "types": "./dist/create-server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/create-server.d.ts",
+      "import": "./dist/create-server.js"
+    },
+    "./backend": {
+      "types": "./dist/backend.d.ts",
+      "import": "./dist/backend.js"
+    }
+  },
+  "files": [
+    "dist",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node ./scripts/chmod-bin.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/stdio.js",
+    "prepublishOnly": "node -e \"require('fs').accessSync('dist/stdio.js')\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2"
+  }
+}

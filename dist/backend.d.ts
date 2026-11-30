@@ -1,0 +1,28 @@
+/** Pluggable ASR catalog backend (HTTP client or in-process). */
+export interface DiscoverParams {
+    q?: string;
+    category?: string;
+    payment_rail?: string;
+    protocol?: string;
+    verified_only?: boolean;
+    rail_confirmed_only?: boolean;
+    min_uptime?: number;
+    limit?: number;
+}
+export interface AsrBackend {
+    discover(params: DiscoverParams): Promise<unknown>;
+    getService(slug: string): Promise<unknown>;
+    getStats(): Promise<unknown>;
+    search(q: string, limit?: number): Promise<unknown>;
+}
+export interface HttpBackendOptions {
+    /** e.g. https://agentserviceranking.com — no trailing slash */
+    baseUrl: string;
+    /** Optional Bearer amc_* key for metered agent quota */
+    apiKey?: string;
+    userAgent?: string;
+    fetchImpl?: typeof fetch;
+}
+export declare function createHttpBackend(opts: HttpBackendOptions): AsrBackend;
+export declare function defaultPublicBaseUrl(): string;
+//# sourceMappingURL=backend.d.ts.map
