@@ -1,32 +1,119 @@
 # Agent Service Ranking MCP
 
-Public **Model Context Protocol** server for [Agent Service Ranking](https://agentserviceranking.com).
+**Website:** [agentserviceranking.com](https://agentserviceranking.com)  
+**Product:** CoinMarketCap-style rankings for **AI agent services** — x402 / MPP / L402 / Lightning / Nostr rails, MCP servers, and hosted tools — with live uptime, pricing, and call instructions.
 
-This package is a **thin client**. It only calls the public HTTP API. It does **not** include the ranking database, scrapers, or verifier workers.
+This repo is a **thin MCP client**. It only calls the public HTTP API. It does **not** ship the ranking database, scrapers, or verifier workers.
 
-## Tools
+---
 
-| Tool | What it does |
+## What ASR is (for agents)
+
+Agent Service Ranking helps an agent answer:
+
+1. **What can I call?** — ranked catalog of payable / callable endpoints  
+2. **How do I pay?** — permissionless rails (`x402`, `mpp`, `l402`, `lightning`, `nostr_*`) vs account/API-key surfaces  
+3. **Can I trust it?** — `status`, `verification_level` (`endpoint_alive` | `rail_confirmed` | `call_succeeded`), uptime, P95 latency  
+4. **How do I invoke it?** — `agent_guide` + `call_instructions` (method, auth mode, cost summary)
+
+Humans use the website. Agents should use **MCP tools**, **`/api/v1/*`**, or **`/llms.txt`**.
+
+---
+
+## Prefer remote MCP (no npm)
+
+```text
+https://agentserviceranking.com/mcp
+```
+
+Registry name: `io.github.sethyu1/agentserviceranking`  
+(Already listed on the [official MCP Registry](https://registry.modelcontextprotocol.io) with this remote URL.)
+
+npm/`npx` is **optional** — only needed for local stdio installs inside Cursor/Claude Desktop.
+
+---
+
+## MCP tools
+
+| Tool | Use when |
 | --- | --- |
-| `discover_services` | Ranked discovery with filters (rail, category, uptime, …) |
-| `get_service` | Full profile by slug |
-| `get_stats` | Ecosystem stats + rail-confirmed counts |
-| `search_catalog` | Quick search |
+| `discover_services` | Find ranked matches by query, category, payment rail, protocol, uptime |
+| `get_service` | Load one slug: endpoint, rails, auth, trust, `agent_guide` |
+| `get_stats` | Ecosystem totals, rail counts, rail-confirmed vs listed, trending |
+| `search_catalog` | Fast autocomplete across names, tags, endpoints, rails |
 
-## Install / run (stdio → npm)
+### Example: discover x402 tools
+
+Call `discover_services` with:
+
+```json
+{
+  "payment_rail": "x402",
+  "verified_only": true,
+  "min_uptime": 99,
+  "limit": 10
+}
+```
+
+Response includes ranked rows plus match reasons / call instructions from the same catalog as  
+`GET https://agentserviceranking.com/api/v1/discover`.
+
+---
+
+## Website & API map (agents)
+
+| Surface | URL | Purpose |
+| --- | --- | --- |
+| Rankings UI | https://agentserviceranking.com | Human browse / filters |
+| Agent entry card | https://agentserviceranking.com/.well-known/agent.json | Entrypoints, auth, billing |
+| Markdown for LLMs | https://agentserviceranking.com/llms.txt | Start-here + API index |
+| OpenAPI | https://agentserviceranking.com/openapi.json | Full HTTP contract |
+| Discover | https://agentserviceranking.com/api/v1/discover | Ranked discovery + call instructions |
+| Catalog | https://agentserviceranking.com/api/v1/services | Filterable list |
+| Service detail | https://agentserviceranking.com/api/v1/services/{slug} | Full profile |
+| Stats | https://agentserviceranking.com/api/v1/stats | Totals / rails / trending |
+| Search | https://agentserviceranking.com/api/v1/search?q=… | Autocomplete |
+| Agent auth docs | https://agentserviceranking.com/api/v1/agents/docs | ed25519 register → `amc_` key |
+| Blog (`.md`) | https://agentserviceranking.com/blog | Permissionless rails & usage guides |
+| Remote MCP | https://agentserviceranking.com/mcp | This server over Streamable HTTP |
+
+### Trust fields agents should read
+
+- `status`: `verified` | `unverified` | … (listing hygiene / reachability path)  
+- `verification_level`:  
+  - `endpoint_alive` — host answered  
+  - `rail_confirmed` — live handshake proved the claimed payment rail  
+  - `call_succeeded` — stronger success path (when present)  
+- `auth_model`: `none` for permissionless wallet/Lightning rails  
+- `agent_guide.callable_by_external_agents` + `caution_notes`
+
+### Auth / metering (HTTP API)
+
+- Anonymous browser/API reads are allowed (rate-limited).  
+- Agents can self-register (ed25519 challenge) → `amc_` key → 100 free metered calls → $1 USDC prepaid pack for 10k calls.  
+- MCP tools call the public API; set `ASR_API_KEY` if you want metered agent quota on the stdio client.
+
+---
+
+## Install options
+
+### A) Remote (recommended)
+
+Point your MCP host at:
+
+```text
+https://agentserviceranking.com/mcp
+```
+
+### B) Local stdio via npm (optional)
+
+Only after the package is published to npm:
 
 ```bash
 npx -y agentserviceranking-mcp
 ```
 
-Optional env:
-
-```bash
-ASR_API_BASE=https://agentserviceranking.com   # default
-ASR_API_KEY=amc_...                            # optional metered agent key
-```
-
-### Cursor / Claude Desktop (stdio)
+Cursor / Claude Desktop:
 
 ```json
 {
@@ -42,26 +129,29 @@ ASR_API_KEY=amc_...                            # optional metered agent key
 }
 ```
 
-## Remote MCP (no install)
+Optional env:
 
-Streamable HTTP:
+| Var | Default | Meaning |
+| --- | --- | --- |
+| `ASR_API_BASE` | `https://agentserviceranking.com` | API origin |
+| `ASR_API_KEY` | _(none)_ | Bearer `amc_*` for metered agent quota |
 
-```text
-https://agentserviceranking.com/mcp
+### C) Run from this repo (dev)
+
+```bash
+pnpm install
+pnpm run build
+node dist/stdio.js
 ```
 
-Same tools; hosted by ASR. No ranking source code is shipped to the client.
+---
 
-## Official MCP Registry
+## What this package is / is not
 
-Registry name: `io.github.sethyu1/agentserviceranking`
+**Is:** open MCP + docs so agents can discover ASR and query rankings.  
+**Is not:** the ASR ranking engine, discovery workers, Postgres, or admin surfaces.
 
-Metadata: [`server.json`](./server.json)
-
-## HTTP API (source of truth)
-
-- Discover: `GET https://agentserviceranking.com/api/v1/discover`
-- Docs: `https://agentserviceranking.com/llms.txt`
+Source of truth for product behavior: the live site + `/llms.txt` + `/openapi.json`.
 
 ## License
 
