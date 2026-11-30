@@ -20,16 +20,23 @@ Humans use the website. Agents should use **MCP tools**, **`/api/v1/*`**, or **`
 
 ---
 
-## Prefer remote MCP (no npm)
+## How others find / install ASR MCP (no npmjs login required)
 
-```text
-https://agentserviceranking.com/mcp
+| Channel | How | Needs npmjs.org? |
+| --- | --- | --- |
+| **Remote MCP** | `https://agentserviceranking.com/mcp` | No |
+| **MCP Registry** | `io.github.sethyu1/agentserviceranking` | No |
+| **GitHub + npx** | `npx -y github:sethyu1/agentserviceranking-mcp` | No |
+| **npmjs.org** | `npx -y agentserviceranking-mcp` | Yes (publish once) |
+
+**Recommended for most hosts:** remote URL or Registry.  
+**Local stdio without npm publish:**
+
+```bash
+npx -y github:sethyu1/agentserviceranking-mcp
 ```
 
-Registry name: `io.github.sethyu1/agentserviceranking`  
-(Already listed on the [official MCP Registry](https://registry.modelcontextprotocol.io) with this remote URL.)
-
-npm/`npx` is **optional** — only needed for local stdio installs inside Cursor/Claude Desktop.
+npmjs.org is an *extra* search channel. It cannot be published without an npm account login — skip it until you want that.
 
 ---
 
@@ -105,12 +112,10 @@ Point your MCP host at:
 https://agentserviceranking.com/mcp
 ```
 
-### B) Local stdio via npm (optional)
-
-Only after the package is published to npm:
+### B) Local stdio via GitHub (no npmjs account)
 
 ```bash
-npx -y agentserviceranking-mcp
+npx -y github:sethyu1/agentserviceranking-mcp
 ```
 
 Cursor / Claude Desktop:
@@ -120,13 +125,21 @@ Cursor / Claude Desktop:
   "mcpServers": {
     "agentserviceranking": {
       "command": "npx",
-      "args": ["-y", "agentserviceranking-mcp"],
+      "args": ["-y", "github:sethyu1/agentserviceranking-mcp"],
       "env": {
         "ASR_API_BASE": "https://agentserviceranking.com"
       }
     }
   }
 }
+```
+
+### C) Local stdio via npmjs (optional later)
+
+Only after someone runs `npm login` + `npm publish` once:
+
+```bash
+npx -y agentserviceranking-mcp
 ```
 
 Optional env:
@@ -136,7 +149,7 @@ Optional env:
 | `ASR_API_BASE` | `https://agentserviceranking.com` | API origin |
 | `ASR_API_KEY` | _(none)_ | Bearer `amc_*` for metered agent quota |
 
-### C) Run from this repo (dev)
+### D) Run from this repo (dev)
 
 ```bash
 pnpm install
