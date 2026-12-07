@@ -24,6 +24,10 @@ export function registerAsrTools(server, backend) {
                 .optional()
                 .describe('Comma-separated rails: x402,mpp,l402,lightning,nostr_zap,nostr_dvm'),
             protocol: z.string().optional().describe('mcp | rest | a2a | ...'),
+            tags: z
+                .string()
+                .optional()
+                .describe('Comma-separated tags ANDed, e.g. rail-x402,web-search,llm-chat'),
             verified_only: z.boolean().optional().describe('Only status=verified listings'),
             min_uptime: z.number().optional().describe('Minimum 24h uptime percent'),
             limit: z.number().int().min(1).max(50).optional().describe('Max results (default 10)'),
@@ -34,6 +38,7 @@ export function registerAsrTools(server, backend) {
             category: args.category,
             payment_rail: args.payment_rail,
             protocol: args.protocol,
+            tags: args.tags,
             verified_only: args.verified_only,
             min_uptime: args.min_uptime,
             limit: args.limit,
@@ -41,11 +46,24 @@ export function registerAsrTools(server, backend) {
         return asText(await backend.discover(params));
     });
     server.registerTool('get_service', {
-        description: 'Full service profile by slug: endpoint, rails, auth, trust metrics, agent_guide, verification_level.',
+        description: 'Full service profile by slug: endpoint, rails, auth, trust, agent_guide, tags, protocol_profiles (cheat sheets).',
         inputSchema: z.object({
             slug: z.string().min(1).describe('Service slug, e.g. x402-ax1-q-verdict'),
         }),
     }, async ({ slug }) => asText(await backend.getService(slug)));
+    server.registerTool('get_protocol', {
+        description: 'Protocol/rail cheat sheet for agents: how payment works, needs, failure modes, capability_tags. Slugs: x402, mpp, l402, lightning, nostr_zap, nostr_dvm, mcp, pay_per_call_http.',
+        inputSchema: z.object({
+            slug: z
+                .string()
+                .min(1)
+                .describe('Protocol profile slug, e.g. x402 or mcp'),
+        }),
+    }, async ({ slug }) => asText(await backend.getProtocol(slug)));
+    server.registerTool('list_protocols', {
+        description: 'List all ASR protocol profiles (payment rails + MCP) with multi-tags and cheat sheets.',
+        inputSchema: z.object({}),
+    }, async () => asText(await backend.listProtocols()));
     server.registerTool('get_stats', {
         description: 'Ecosystem stats: permissionless counts, rail_confirmed vs listed, rail_counts, trending, newly added.',
         inputSchema: z.object({}),

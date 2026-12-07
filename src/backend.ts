@@ -5,6 +5,7 @@ export interface DiscoverParams {
   category?: string;
   payment_rail?: string;
   protocol?: string;
+  tags?: string;
   verified_only?: boolean;
   rail_confirmed_only?: boolean;
   min_uptime?: number;
@@ -16,6 +17,8 @@ export interface AsrBackend {
   getService(slug: string): Promise<unknown>;
   getStats(): Promise<unknown>;
   search(q: string, limit?: number): Promise<unknown>;
+  getProtocol(slug: string): Promise<unknown>;
+  listProtocols(): Promise<unknown>;
 }
 
 export interface HttpBackendOptions {
@@ -74,6 +77,7 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
           category: params.category,
           payment_rail: params.payment_rail,
           protocol: params.protocol,
+          tags: params.tags,
           verified_only: params.verified_only,
           min_uptime: params.min_uptime,
           limit: params.limit ?? 10,
@@ -88,6 +92,12 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
     },
     search(q, limit = 8) {
       return get(`/api/v1/search${buildQuery({ q, limit })}`);
+    },
+    getProtocol(slug) {
+      return get(`/api/v1/protocols/${encodeURIComponent(slug)}`);
+    },
+    listProtocols() {
+      return get('/api/v1/protocols');
     },
   };
 }

@@ -44,8 +44,10 @@ npmjs.org is an *extra* search channel. It cannot be published without an npm ac
 
 | Tool | Use when |
 | --- | --- |
-| `discover_services` | Find ranked matches by query, category, payment rail, protocol, uptime |
-| `get_service` | Load one slug: endpoint, rails, auth, trust, `agent_guide` |
+| `discover_services` | Find ranked matches by query, category, payment rail, protocol, tags, uptime |
+| `get_service` | Load one slug: endpoint, rails, auth, trust, `agent_guide`, `protocol_profiles` |
+| `get_protocol` | Rail/protocol cheat sheet (x402, mpp, l402, lightning, nostr_*, mcp, …) |
+| `list_protocols` | All protocol profiles with failure modes + capability_tags |
 | `get_stats` | Ecosystem totals, rail counts, rail-confirmed vs listed, trending |
 | `search_catalog` | Fast autocomplete across names, tags, endpoints, rails |
 
@@ -97,7 +99,7 @@ Response includes ranked rows plus match reasons / call instructions from the sa
 ### Auth / metering (HTTP API)
 
 - Anonymous browser/API reads are allowed (rate-limited).  
-- Agents can self-register (ed25519 challenge) → `amc_` key → 100 free metered calls → $1 USDC prepaid pack for 10k calls.  
+- Agents can self-register (ed25519 challenge) → `amc_` key → 10 free metered calls → $1 USDC prepaid pack for 100 calls.  
 - MCP tools call the public API; set `ASR_API_KEY` if you want metered agent quota on the stdio client.
 
 ---

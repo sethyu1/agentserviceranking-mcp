@@ -44,6 +44,7 @@ export function createHttpBackend(opts) {
                 category: params.category,
                 payment_rail: params.payment_rail,
                 protocol: params.protocol,
+                tags: params.tags,
                 verified_only: params.verified_only,
                 min_uptime: params.min_uptime,
                 limit: params.limit ?? 10,
@@ -57,6 +58,12 @@ export function createHttpBackend(opts) {
         },
         search(q, limit = 8) {
             return get(`/api/v1/search${buildQuery({ q, limit })}`);
+        },
+        getProtocol(slug) {
+            return get(`/api/v1/protocols/${encodeURIComponent(slug)}`);
+        },
+        listProtocols() {
+            return get('/api/v1/protocols');
         },
     };
 }

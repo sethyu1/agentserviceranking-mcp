@@ -4,6 +4,7 @@ export interface DiscoverParams {
     category?: string;
     payment_rail?: string;
     protocol?: string;
+    tags?: string;
     verified_only?: boolean;
     rail_confirmed_only?: boolean;
     min_uptime?: number;
@@ -14,6 +15,8 @@ export interface AsrBackend {
     getService(slug: string): Promise<unknown>;
     getStats(): Promise<unknown>;
     search(q: string, limit?: number): Promise<unknown>;
+    getProtocol(slug: string): Promise<unknown>;
+    listProtocols(): Promise<unknown>;
 }
 export interface HttpBackendOptions {
     /** e.g. https://agentserviceranking.com — no trailing slash */
