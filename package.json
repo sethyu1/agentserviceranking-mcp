@@ -1,7 +1,7 @@
 {
   "name": "agentserviceranking-mcp",
-  "version": "1.0.0",
-  "description": "MCP server for Agent Service Ranking — discover ranked x402/MCP/Lightning agent services via tools.",
+  "version": "1.1.0",
+  "description": "MCP server for Agent Service Ranking — route tasks to ranked x402/MCP/Lightning agent services with fallbacks, risk grades, and outcome telemetry.",
   "type": "module",
   "license": "MIT",
   "author": "Agent Service Ranking",

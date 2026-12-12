@@ -15,7 +15,7 @@ function asText(data) {
 }
 export function registerAsrTools(server, backend) {
     server.registerTool('discover_services', {
-        description: 'Ranked discovery of AI agent services (x402, MPP, L402, Lightning, Nostr, MCP). Returns match reasons and call instructions.',
+        description: 'Ranked discovery of AI agent services. Returns name, intro, price, and payment rail. Does not return the callable URL.',
         inputSchema: z.object({
             q: z.string().optional().describe('Free-text query'),
             category: z.string().optional().describe('Category slug, e.g. research, payments-defi'),
@@ -45,8 +45,68 @@ export function registerAsrTools(server, backend) {
         };
         return asText(await backend.discover(params));
     });
+    server.registerTool('route_task', {
+        description: 'Route a task to the best callable AI agent service + 2 distinct-provider fallbacks, filtering out fee-gates and over-budget endpoints. Includes 1 free unlocked plan per IP/day; pass Bearer amc_ key for $0.01 USDC per unlocked route after that.',
+        inputSchema: z.object({
+            task: z.string().min(2).max(240).describe('Natural-language task, e.g. "web search for crypto news"'),
+            max_price_usd: z.number().min(0).optional().describe('Maximum price per call in USD, e.g. 0.01'),
+            max_latency_ms: z.number().min(50).optional().describe('Maximum P95 latency in ms, e.g. 1500'),
+            optimize_for: z
+                .enum(['balanced', 'cheapest', 'fastest', 'most_reliable'])
+                .optional()
+                .describe('Routing strategy: balanced | cheapest | fastest | most_reliable'),
+            supported_rails: z
+                .array(z.string())
+                .optional()
+                .describe('Payment rails you can pay with, e.g. ["x402", "l402"]'),
+            protocol: z.string().optional().describe('Preferred protocol: rest | mcp | a2a'),
+            category: z.string().optional().describe('Category slug filter'),
+            tags: z.array(z.string()).optional().describe('Required tags (ANDed)'),
+            min_uptime: z.number().min(0).max(100).optional().describe('Minimum 24h uptime percent'),
+            verified_only: z.boolean().optional().describe('Only status=verified services'),
+            fallback_count: z.number().int().min(0).max(4).optional().describe('Number of fallback options (default 2)'),
+        }),
+    }, async (args) => {
+        const params = {
+            task: args.task,
+            max_price_usd: args.max_price_usd,
+            max_latency_ms: args.max_latency_ms,
+            optimize_for: args.optimize_for,
+            supported_rails: args.supported_rails,
+            protocol: args.protocol,
+            category: args.category,
+            tags: args.tags,
+            min_uptime: args.min_uptime,
+            verified_only: args.verified_only,
+            fallback_count: args.fallback_count,
+        };
+        return asText(await backend.routeTask(params));
+    });
+    server.registerTool('report_outcome', {
+        description: 'Report the real post-call outcome after invoking a service (requires Bearer amc_ key). Feeds caller reliability and latency back into ASR routing.',
+        inputSchema: z.object({
+            slug: z.string().min(1).describe('Service slug that was called'),
+            ok: z.boolean().describe('Whether the call succeeded and returned usable output'),
+            http_status: z.number().int().min(100).max(599).optional().describe('Observed HTTP status code'),
+            latency_ms: z.number().min(0).max(120000).optional().describe('Observed end-to-end latency in milliseconds'),
+            schema_matched: z.boolean().optional().describe('Whether the response matched the advertised output schema'),
+            payment_rail: z.string().optional().describe('Payment rail used, e.g. x402'),
+            error_code: z.string().max(64).optional().describe('Short error code if ok=false'),
+        }),
+    }, async (args) => {
+        const params = {
+            slug: args.slug,
+            ok: args.ok,
+            http_status: args.http_status,
+            latency_ms: args.latency_ms,
+            schema_matched: args.schema_matched,
+            payment_rail: args.payment_rail,
+            error_code: args.error_code,
+        };
+        return asText(await backend.reportOutcome(params));
+    });
     server.registerTool('get_service', {
-        description: 'Full service profile by slug: endpoint, rails, auth, trust, agent_guide, tags, protocol_profiles (cheat sheets).',
+        description: 'Get a service profile by slug (name, price, rails, uptime, callable endpoint & verdict). Includes 1 free starter unlock per IP/day; pass a Bearer amc_ key for $0.01 USDC pay-per-unlock after that.',
         inputSchema: z.object({
             slug: z.string().min(1).describe('Service slug, e.g. x402-ax1-q-verdict'),
         }),

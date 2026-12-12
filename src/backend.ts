@@ -12,8 +12,35 @@ export interface DiscoverParams {
   limit?: number;
 }
 
+export interface RouteTaskParams {
+  task: string;
+  category?: string;
+  tags?: string[];
+  supported_rails?: string[];
+  protocol?: string;
+  max_price_usd?: number;
+  max_latency_ms?: number;
+  min_uptime?: number;
+  optimize_for?: 'balanced' | 'cheapest' | 'fastest' | 'most_reliable';
+  verified_only?: boolean;
+  callable_only?: boolean;
+  fallback_count?: number;
+}
+
+export interface ReportOutcomeParams {
+  slug: string;
+  ok: boolean;
+  http_status?: number;
+  latency_ms?: number;
+  schema_matched?: boolean;
+  payment_rail?: string;
+  error_code?: string;
+}
+
 export interface AsrBackend {
   discover(params: DiscoverParams): Promise<unknown>;
+  routeTask(params: RouteTaskParams): Promise<unknown>;
+  reportOutcome(params: ReportOutcomeParams): Promise<unknown>;
   getService(slug: string): Promise<unknown>;
   getStats(): Promise<unknown>;
   search(q: string, limit?: number): Promise<unknown>;
@@ -45,13 +72,18 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
   const fetchFn = opts.fetchImpl ?? fetch;
   const ua = opts.userAgent ?? 'agentserviceranking-mcp/1.0.0';
 
-  async function get(path: string): Promise<unknown> {
+  async function request(method: 'GET' | 'POST', path: string, jsonBody?: unknown): Promise<unknown> {
     const headers: Record<string, string> = {
       Accept: 'application/json',
       'User-Agent': ua,
     };
     if (opts.apiKey) headers.Authorization = `Bearer ${opts.apiKey}`;
-    const res = await fetchFn(`${base}${path}`, { headers });
+    if (jsonBody !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetchFn(`${base}${path}`, {
+      method,
+      headers,
+      body: jsonBody !== undefined ? JSON.stringify(jsonBody) : undefined,
+    });
     const text = await res.text();
     let body: unknown = text;
     try {
@@ -69,6 +101,8 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
     return body;
   }
 
+  const get = (path: string) => request('GET', path);
+
   return {
     discover(params) {
       return get(
@@ -83,6 +117,12 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
           limit: params.limit ?? 10,
         })}`
       );
+    },
+    routeTask(params) {
+      return request('POST', '/api/v1/route', params);
+    },
+    reportOutcome(params) {
+      return request('POST', '/api/v1/telemetry/report', params);
     },
     getService(slug) {
       return get(`/api/v1/services/${encodeURIComponent(slug)}`);

@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/server';
-import { createHttpBackend, defaultPublicBaseUrl, type AsrBackend, type DiscoverParams } from './backend.js';
+import { createHttpBackend, defaultPublicBaseUrl, type AsrBackend, type DiscoverParams, type ReportOutcomeParams, type RouteTaskParams } from './backend.js';
 export declare function registerAsrTools(server: McpServer, backend: AsrBackend): void;
 export declare function createAsrMcpServer(backend: AsrBackend): McpServer;
 /** Factory for Streamable HTTP (fresh instance per request). */
@@ -10,5 +10,5 @@ export declare function createDefaultHttpServerFactory(overrides?: {
     apiKey?: string;
 }): () => McpServer;
 export { createHttpBackend, defaultPublicBaseUrl };
-export type { AsrBackend, DiscoverParams };
+export type { AsrBackend, DiscoverParams, ReportOutcomeParams, RouteTaskParams };
 //# sourceMappingURL=create-server.d.ts.map

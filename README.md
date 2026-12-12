@@ -44,8 +44,10 @@ npmjs.org is an *extra* search channel. It cannot be published without an npm ac
 
 | Tool | Use when |
 | --- | --- |
+| `route_task` | **Recommended:** Route a natural-language task + budget + rails (`optimize_for: balanced \| cheapest \| fastest \| most_reliable`) to the `#1 primary` service + `2 distinct-provider fallbacks` with `trust_grade`, `execution_hints`, and warnings |
 | `discover_services` | Find ranked matches by query, category, payment rail, protocol, tags, uptime |
-| `get_service` | Load one slug: endpoint, rails, auth, trust, `agent_guide`, `protocol_profiles` |
+| `get_service` | Load one slug: endpoint, rails, auth, `trust_grade`, `agent_guide`, `verdict` (1 free unlock/IP/day; `$0.01` USDC after) |
+| `report_outcome` | Report real post-call outcomes (`ok`, `http_status`, `latency_ms`, `schema_matched`) back into ASR routing (requires `amc_` key) |
 | `get_protocol` | Rail/protocol cheat sheet (x402, mpp, l402, lightning, nostr_*, mcp, …) |
 | `list_protocols` | All protocol profiles with failure modes + capability_tags |
 | `get_stats` | Ecosystem totals, rail counts, rail-confirmed vs listed, trending |
@@ -99,7 +101,7 @@ Response includes ranked rows plus match reasons / call instructions from the sa
 ### Auth / metering (HTTP API)
 
 - Anonymous browser/API reads are allowed (rate-limited).  
-- Agents can self-register (ed25519 challenge) → `amc_` key → 10 free metered calls → $1 USDC prepaid pack for 100 calls.  
+- Agents can self-register (ed25519 challenge) → `amc_` key. Browse is free. One service unlock is one payment of 0.01 USDC.  
 - MCP tools call the public API; set `ASR_API_KEY` if you want metered agent quota on the stdio client.
 
 ---

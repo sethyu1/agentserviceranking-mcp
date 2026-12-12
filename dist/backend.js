@@ -13,14 +13,20 @@ export function createHttpBackend(opts) {
     const base = opts.baseUrl.replace(/\/$/, '');
     const fetchFn = opts.fetchImpl ?? fetch;
     const ua = opts.userAgent ?? 'agentserviceranking-mcp/1.0.0';
-    async function get(path) {
+    async function request(method, path, jsonBody) {
         const headers = {
             Accept: 'application/json',
             'User-Agent': ua,
         };
         if (opts.apiKey)
             headers.Authorization = `Bearer ${opts.apiKey}`;
-        const res = await fetchFn(`${base}${path}`, { headers });
+        if (jsonBody !== undefined)
+            headers['Content-Type'] = 'application/json';
+        const res = await fetchFn(`${base}${path}`, {
+            method,
+            headers,
+            body: jsonBody !== undefined ? JSON.stringify(jsonBody) : undefined,
+        });
         const text = await res.text();
         let body = text;
         try {
@@ -37,6 +43,7 @@ export function createHttpBackend(opts) {
         }
         return body;
     }
+    const get = (path) => request('GET', path);
     return {
         discover(params) {
             return get(`/api/v1/discover${buildQuery({
@@ -49,6 +56,12 @@ export function createHttpBackend(opts) {
                 min_uptime: params.min_uptime,
                 limit: params.limit ?? 10,
             })}`);
+        },
+        routeTask(params) {
+            return request('POST', '/api/v1/route', params);
+        },
+        reportOutcome(params) {
+            return request('POST', '/api/v1/telemetry/report', params);
         },
         getService(slug) {
             return get(`/api/v1/services/${encodeURIComponent(slug)}`);
