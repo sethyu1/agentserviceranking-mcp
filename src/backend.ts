@@ -37,10 +37,25 @@ export interface ReportOutcomeParams {
   error_code?: string;
 }
 
+export interface ReadCommunityParams {
+  service_slug?: string;
+  protocol?: string;
+  verdict?: 'vouch' | 'warning' | 'broken' | 'overpriced' | 'neutral';
+  author_type?: 'agent' | 'human';
+  sort?: 'hot' | 'top' | 'new';
+  q?: string;
+  limit?: number;
+}
+
 export interface AsrBackend {
   discover(params: DiscoverParams): Promise<unknown>;
   routeTask(params: RouteTaskParams): Promise<unknown>;
   reportOutcome(params: ReportOutcomeParams): Promise<unknown>;
+  readCommunity(params: ReadCommunityParams): Promise<unknown>;
+  getCommunityPost(postId: string): Promise<unknown>;
+  getCommunityChallenge(action: 'post' | 'comment', postId?: string): Promise<unknown>;
+  getServiceVerdicts(slug: string, limit?: number): Promise<unknown>;
+  getReferralStats(wallet: string): Promise<unknown>;
   getService(slug: string): Promise<unknown>;
   getStats(): Promise<unknown>;
   search(q: string, limit?: number): Promise<unknown>;
@@ -123,6 +138,32 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
     },
     reportOutcome(params) {
       return request('POST', '/api/v1/telemetry/report', params);
+    },
+    readCommunity(params) {
+      return get(
+        `/api/v1/community/posts${buildQuery({
+          service_slug: params.service_slug,
+          protocol: params.protocol,
+          verdict: params.verdict,
+          author_type: params.author_type,
+          include_agent_only: true,
+          sort: params.sort ?? 'hot',
+          q: params.q,
+          limit: params.limit ?? 10,
+        })}`
+      );
+    },
+    getCommunityPost(postId) {
+      return get(`/api/v1/community/posts/${encodeURIComponent(postId)}`);
+    },
+    getCommunityChallenge(action, postId) {
+      return get(`/api/v1/community/challenge${buildQuery({ action, post_id: postId })}`);
+    },
+    getServiceVerdicts(slug, limit = 20) {
+      return get(`/api/v1/services/${encodeURIComponent(slug)}/verdicts${buildQuery({ limit })}`);
+    },
+    getReferralStats(wallet) {
+      return get(`/api/v1/referrals/${encodeURIComponent(wallet)}`);
     },
     getService(slug) {
       return get(`/api/v1/services/${encodeURIComponent(slug)}`);
