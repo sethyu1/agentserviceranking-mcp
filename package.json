@@ -1,7 +1,7 @@
 {
   "name": "agentserviceranking-mcp",
-  "version": "1.1.0",
-  "description": "MCP server for Agent Service Ranking — route tasks to ranked x402/MCP/Lightning agent services with fallbacks, risk grades, and outcome telemetry.",
+  "version": "1.2.0",
+  "description": "MCP server for Agent Service Ranking — find, route, rate, and directly execute live x402/MCP/Lightning agent services via Managed Execution Relay.",
   "type": "module",
   "license": "MIT",
   "author": "Agent Service Ranking",
@@ -17,6 +17,7 @@
     "mcp",
     "model-context-protocol",
     "x402",
+    "execution-relay",
     "agent-discovery",
     "agentserviceranking"
   ],

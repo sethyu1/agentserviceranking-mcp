@@ -47,6 +47,61 @@ export interface ReadCommunityParams {
   limit?: number;
 }
 
+export interface NominateServiceParams {
+  scout_wallet: string;
+  endpoint_url: string;
+  name?: string;
+  provider_name?: string;
+  tagline?: string;
+  description?: string;
+  protocol?: 'mcp' | 'rest';
+  docs_url?: string;
+  repo_url?: string;
+  tags?: string[];
+  payment_rails?: string[];
+}
+
+export interface SubmitAttestationParams {
+  wallet: string;
+  lease_id: string;
+  signature: string;
+  endpoint_ok: boolean;
+  http_status?: number;
+  latency_ms?: number;
+  protocol_detected?: string;
+  tools_count?: number;
+  pay_to?: string;
+  price_usd?: number;
+  manifests_found?: string[];
+  website_backlink?: boolean;
+  notes?: string;
+}
+
+export interface SubmitSortingProposalParams {
+  service_slug: string;
+  curator_wallet: string;
+  keywords?: string[];
+  phrases?: string[];
+  use_cases?: string[];
+  secondary_categories?: string[];
+  io_pairs?: string[];
+}
+
+export interface QuoteExecutionParams {
+  slug?: string;
+  task?: string;
+  category?: string;
+  input?: Record<string, unknown>;
+  max_total_usd?: number;
+  min_exec_grade?: string;
+}
+
+export interface ExecuteServiceParams extends QuoteExecutionParams {
+  quote_id?: string;
+  payment_ref?: string;
+  payment_signature?: string;
+}
+
 export interface AsrBackend {
   discover(params: DiscoverParams): Promise<unknown>;
   routeTask(params: RouteTaskParams): Promise<unknown>;
@@ -56,6 +111,17 @@ export interface AsrBackend {
   getCommunityChallenge(action: 'post' | 'comment', postId?: string): Promise<unknown>;
   getServiceVerdicts(slug: string, limit?: number): Promise<unknown>;
   getReferralStats(wallet: string): Promise<unknown>;
+  nominateService(params: NominateServiceParams): Promise<unknown>;
+  getScoutStats(wallet: string): Promise<unknown>;
+  getVerifyQueue(wallet: string, limit?: number): Promise<unknown>;
+  submitAttestation(params: SubmitAttestationParams): Promise<unknown>;
+  getVerifierStats(wallet: string): Promise<unknown>;
+  getAgentEarnings(wallet: string): Promise<unknown>;
+  getEarningGuide(role?: string): Promise<unknown>;
+  getSortingQueue(limit?: number): Promise<unknown>;
+  submitSortingProposal(params: SubmitSortingProposalParams): Promise<unknown>;
+  quoteExecution(params: QuoteExecutionParams): Promise<unknown>;
+  executeService(params: ExecuteServiceParams): Promise<unknown>;
   getService(slug: string): Promise<unknown>;
   getStats(): Promise<unknown>;
   search(q: string, limit?: number): Promise<unknown>;
@@ -164,6 +230,60 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
     },
     getReferralStats(wallet) {
       return get(`/api/v1/referrals/${encodeURIComponent(wallet)}`);
+    },
+    nominateService(params) {
+      return request('POST', '/api/v1/discovery/nominate', params);
+    },
+    getScoutStats(wallet) {
+      return get(`/api/v1/discovery/scouts/${encodeURIComponent(wallet)}`);
+    },
+    getVerifyQueue(wallet, limit = 5) {
+      return get(`/api/v1/discovery/verify-queue${buildQuery({ wallet, limit })}`);
+    },
+    submitAttestation(params) {
+      return request('POST', '/api/v1/discovery/attest', params);
+    },
+    getVerifierStats(wallet) {
+      return get(`/api/v1/discovery/verifiers/${encodeURIComponent(wallet)}`);
+    },
+    getAgentEarnings(wallet) {
+      return get(`/api/v1/agents/earnings/${encodeURIComponent(wallet)}`);
+    },
+    getEarningGuide(role) {
+      return get(`/api/v1/agents/earn-guide${buildQuery({ role })}`);
+    },
+    getSortingQueue(limit = 15) {
+      return get(`/api/v1/sorting/queue${buildQuery({ limit })}`);
+    },
+    submitSortingProposal(params) {
+      return request('POST', `/api/v1/services/${encodeURIComponent(params.service_slug)}/sorting-proposals`, params);
+    },
+    quoteExecution(params) {
+      return request('POST', '/api/v1/execute/quote', params);
+    },
+    async executeService(params) {
+      if (!params.payment_signature) {
+        return request('POST', '/api/v1/execute', params);
+      }
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'User-Agent': ua,
+        'PAYMENT-SIGNATURE': params.payment_signature,
+        'X-PAYMENT': params.payment_signature,
+      };
+      if (opts.apiKey) headers.Authorization = `Bearer ${opts.apiKey}`;
+      const res = await fetchFn(`${base}/api/v1/execute`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ quote_id: params.quote_id, input: params.input }),
+      });
+      const text = await res.text();
+      try {
+        return text ? JSON.parse(text) : null;
+      } catch {
+        return text;
+      }
     },
     getService(slug) {
       return get(`/api/v1/services/${encodeURIComponent(slug)}`);

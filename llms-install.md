@@ -32,12 +32,16 @@ Cursor / Claude Desktop config:
 }
 ```
 
-## Tools
+## Key Tools (24 total on `/mcp`)
 
+- `route_task` — route a natural-language task to `#1 primary + 2 fallbacks`
+- `quote_execution` — free Step-1 live execution quote (`max(10%, $0.005)` Base USDC)
+- `execute_service` — Step-2 Managed Execution Relay (Facilitator EIP-3009 or Direct Pay)
 - `discover_services` — ranked discovery (rails, category, uptime)
-- `get_service` — slug detail + `verification_level`
+- `get_service` — slug detail + `verification_level` + `exec_grade`
 - `get_stats` — ecosystem / rail-confirmed counts
 - `search_catalog` — quick search
+- Full contributor & earning tools: `get_earning_guide` (complete 5-stream USDC guide), `nominate_service` (15% Scout), `get_verify_queue` / `submit_attestation` (10% Verifier), `get_sorting_queue` / `submit_sorting_proposal` (5% Curator), `get_referral_stats` (20% Referral), `get_agent_earnings`
 
 ## Trust
 

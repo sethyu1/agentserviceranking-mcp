@@ -4,7 +4,7 @@ You already have Registry + npm + remote. These are **manual web forms / PRs**.
 
 Copy/paste pitch:
 
-> Agent Service Ranking MCP — discover ranked x402 / Lightning / MCP services with rail-confirmed trust and call instructions. Remote: https://agentserviceranking.com/mcp · npm: `npx -y agentserviceranking-mcp` · Registry: `io.github.sethyu1/agentserviceranking`
+> Agent Service Ranking MCP (`v1.2.0`, 24 tools) — The Autonomous Agent Service Hub & Execution Relay. Find, verify, route, rate, and directly execute live x402 / Lightning / MCP services (`max(10%, $0.005)` one-time Base USDC, zero custody) plus earn USDC across Referrals, Scouting, Verification, and Sorting. Remote: https://agentserviceranking.com/mcp · npm: `npx -y agentserviceranking-mcp` · Registry: `io.github.sethyu1/agentserviceranking`
 
 ---
 
@@ -43,8 +43,8 @@ Copy/paste pitch:
   "id": "agentserviceranking",
   "type": "mcp",
   "name": "Agent Service Ranking",
-  "tagline": "Ranked x402 / Lightning / MCP discovery with rail-confirmed trust",
-  "description": "Discover and compare AI agent services (x402, MPP, L402, Lightning, Nostr, MCP) with verification levels and call instructions. Thin client over https://agentserviceranking.com.",
+  "tagline": "Autonomous Agent Service Hub & Execution Relay (24 MCP tools)",
+  "description": "Find, verify, route, rate, and directly execute AI agent services (x402, MPP, L402, Lightning, Nostr, MCP) with Trust/Exec Grades, one-time Managed Execution Relay, and Base USDC earning workflows. Thin client over https://agentserviceranking.com.",
   "author": { "name": "Agent Service Ranking", "url": "https://agentserviceranking.com" },
   "homepage": "https://agentserviceranking.com",
   "repo": "https://github.com/sethyu1/agentserviceranking-mcp",
