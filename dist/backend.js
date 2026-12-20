@@ -46,16 +46,14 @@ export function createHttpBackend(opts) {
     const get = (path) => request('GET', path);
     return {
         discover(params) {
-            return get(`/api/v1/discover${buildQuery({
-                q: params.q,
-                category: params.category,
-                payment_rail: params.payment_rail,
-                protocol: params.protocol,
-                tags: params.tags,
-                verified_only: params.verified_only,
+            return request('POST', '/api/v1/search', {
+                task: params.q || params.category || params.protocol || 'agent service',
+                payment_rails: params.payment_rail ? [params.payment_rail] : undefined,
+                protocols: params.protocol ? [params.protocol] : undefined,
+                access_mode: params.access_mode,
                 min_uptime: params.min_uptime,
-                limit: params.limit ?? 10,
-            })}`);
+                verified_only: params.verified_only,
+            });
         },
         routeTask(params) {
             return request('POST', '/api/v1/route', params);

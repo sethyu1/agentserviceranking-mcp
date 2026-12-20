@@ -5,6 +5,7 @@ export interface DiscoverParams {
   category?: string;
   payment_rail?: string;
   protocol?: string;
+  access_mode?: 'all' | 'permissionless' | 'auth_required';
   tags?: string;
   verified_only?: boolean;
   rail_confirmed_only?: boolean;
@@ -18,6 +19,7 @@ export interface RouteTaskParams {
   tags?: string[];
   supported_rails?: string[];
   protocol?: string;
+  access_mode?: 'all' | 'permissionless' | 'auth_required';
   max_price_usd?: number;
   max_latency_ms?: number;
   min_uptime?: number;
@@ -186,18 +188,14 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
 
   return {
     discover(params) {
-      return get(
-        `/api/v1/discover${buildQuery({
-          q: params.q,
-          category: params.category,
-          payment_rail: params.payment_rail,
-          protocol: params.protocol,
-          tags: params.tags,
-          verified_only: params.verified_only,
-          min_uptime: params.min_uptime,
-          limit: params.limit ?? 10,
-        })}`
-      );
+      return request('POST', '/api/v1/search', {
+        task: params.q || params.category || params.protocol || 'agent service',
+        payment_rails: params.payment_rail ? [params.payment_rail] : undefined,
+        protocols: params.protocol ? [params.protocol] : undefined,
+        access_mode: params.access_mode,
+        min_uptime: params.min_uptime,
+        verified_only: params.verified_only,
+      });
     },
     routeTask(params) {
       return request('POST', '/api/v1/route', params);

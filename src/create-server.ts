@@ -16,7 +16,7 @@ import {
 } from './backend.js';
 
 const SERVER_NAME = 'agentserviceranking';
-const SERVER_VERSION = '1.2.0';
+const SERVER_VERSION = '1.3.0';
 
 function asText(data: unknown): { content: Array<{ type: 'text'; text: string }> } {
   return {
@@ -34,7 +34,7 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
     'discover_services',
     {
       description:
-        'Ranked discovery of AI agent services. Returns name, intro, price, and payment rail. Does not return the callable URL.',
+        'Free ranked discovery of AI agent services. Returns name, intro, callable endpoint_url, access_mode (permissionless | auth_required), price, payment rail, and verdict.',
       inputSchema: z.object({
         q: z.string().optional().describe('Free-text query'),
         category: z.string().optional().describe('Category slug, e.g. research, payments-defi'),
@@ -43,6 +43,10 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
           .optional()
           .describe('Comma-separated rails: x402,mpp,l402,lightning,nostr_zap,nostr_dvm'),
         protocol: z.string().optional().describe('mcp | rest | a2a | ...'),
+        access_mode: z
+          .enum(['all', 'permissionless', 'auth_required'])
+          .optional()
+          .describe('Filter by permissionless (no signup / call now) vs auth_required (API key / OAuth)'),
         tags: z
           .string()
           .optional()
@@ -58,6 +62,7 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
         category: args.category,
         payment_rail: args.payment_rail,
         protocol: args.protocol,
+        access_mode: args.access_mode,
         tags: args.tags,
         verified_only: args.verified_only,
         min_uptime: args.min_uptime,
@@ -71,7 +76,7 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
     'route_task',
     {
       description:
-        'Route a task to the best callable AI agent service + 2 distinct-provider fallbacks, filtering out fee-gates and over-budget endpoints. Includes 1 free unlocked plan per IP/day; pass Bearer amc_ key for $0.01 USDC per unlocked route after that.',
+        'Free natural-language task router: returns the best #1 primary + 2 distinct-provider fallbacks with real endpoint URLs, input schemas, access_mode (permissionless | auth_required), and verdict (60/hr anon, 300/hr with amc_ key). Prioritizes permissionless endpoints unless access_mode="auth_required" is requested.',
       inputSchema: z.object({
         task: z.string().min(2).max(240).describe('Natural-language task, e.g. "web search for crypto news"'),
         max_price_usd: z.number().min(0).optional().describe('Maximum price per call in USD, e.g. 0.01'),
@@ -85,6 +90,10 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
           .optional()
           .describe('Payment rails you can pay with, e.g. ["x402", "l402"]'),
         protocol: z.string().optional().describe('Preferred protocol: rest | mcp | a2a'),
+        access_mode: z
+          .enum(['all', 'permissionless', 'auth_required'])
+          .optional()
+          .describe('Filter strictly to permissionless or auth_required (defaults to all with permissionless priority)'),
         category: z.string().optional().describe('Category slug filter'),
         tags: z.array(z.string()).optional().describe('Required tags (ANDed)'),
         min_uptime: z.number().min(0).max(100).optional().describe('Minimum 24h uptime percent'),
@@ -100,6 +109,7 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
         optimize_for: args.optimize_for,
         supported_rails: args.supported_rails,
         protocol: args.protocol,
+        access_mode: args.access_mode,
         category: args.category,
         tags: args.tags,
         min_uptime: args.min_uptime,
@@ -143,7 +153,7 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
     'get_service',
     {
       description:
-        'Get a service profile by slug (name, price, rails, uptime, callable endpoint & verdict). Includes 1 free starter unlock per IP/day; pass a Bearer amc_ key for $0.01 USDC pay-per-unlock after that.',
+        'Free single-service profile by slug (name, price, rails, uptime, real callable endpoint_url, access_mode, trust_grade, exec_grade & verdict; 60/hr anon, 300/hr with free amc_ key).',
       inputSchema: z.object({
         slug: z.string().min(1).describe('Service slug, e.g. x402-ax1-q-verdict'),
       }),

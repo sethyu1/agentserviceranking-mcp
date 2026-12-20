@@ -4,6 +4,7 @@ export interface DiscoverParams {
     category?: string;
     payment_rail?: string;
     protocol?: string;
+    access_mode?: 'all' | 'permissionless' | 'auth_required';
     tags?: string;
     verified_only?: boolean;
     rail_confirmed_only?: boolean;
@@ -16,6 +17,7 @@ export interface RouteTaskParams {
     tags?: string[];
     supported_rails?: string[];
     protocol?: string;
+    access_mode?: 'all' | 'permissionless' | 'auth_required';
     max_price_usd?: number;
     max_latency_ms?: number;
     min_uptime?: number;
