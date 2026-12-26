@@ -4,19 +4,19 @@
 
 | Layer | Status |
 | --- | --- |
-| GitHub public thin client | Ready for `1.2.0` (`24` tools) — https://github.com/sethyu1/agentserviceranking-mcp |
-| Remote Streamable HTTP | Live (`1.2.0`, `24` tools) — https://agentserviceranking.com/mcp |
-| Official MCP Registry | Listed — `io.github.sethyu1/agentserviceranking` (run `mcp-publisher publish` after npm `1.2.0`) |
+| GitHub public thin client | Ready for `1.4.0` (`27` tools) — https://github.com/sethyu1/agentserviceranking-mcp |
+| Remote Streamable HTTP | Live (`1.4.0`, `27` tools) — https://agentserviceranking.com/mcp |
+| Official MCP Registry | Listed — `io.github.sethyu1/agentserviceranking` (run `mcp-publisher publish` after npm `1.4.0`) |
 | GitHub npx (stdio, no npmjs) | Available — `npx -y github:sethyu1/agentserviceranking-mcp` |
-| npmjs.org package | Publish `1.2.0` via `npm publish` — https://www.npmjs.com/package/agentserviceranking-mcp |
+| npmjs.org package | Publish `1.4.0` via `npm publish` — https://www.npmjs.com/package/agentserviceranking-mcp |
 
-Backend ranking code, execution hot wallets, and verifiers are **not** in the public MCP repo — only the thin API client (`24` tools including Managed Execution Relay `quote_execution` / `execute_service`, Semantic Sorting, Scout/Verifier workflows, and `get_earning_guide`).
+Backend ranking code, execution hot wallets, and verifiers are **not** in the public MCP repo — only the thin API client (`27` tools including Official ASR Agent Mail `mail_create_inbox` / `mail_list_messages` / `mail_send_email`, Managed Execution Relay `quote_execution` / `execute_service`, Semantic Sorting, Scout/Verifier workflows, and `get_earning_guide`).
 
 ## 1. GitHub
 
 https://github.com/sethyu1/agentserviceranking-mcp
 
-## 2. npm (`1.2.0` update)
+## 2. npm (`1.4.0` update)
 
 ```bash
 cd packages/mcp
@@ -27,7 +27,7 @@ npm publish --access public
 
 `mcpName` must stay `io.github.sethyu1/agentserviceranking`.
 
-Then re-publish registry so `server.json` (`1.2.0`) + `packages` metadata stay in sync:
+Then re-publish registry so `server.json` (`1.4.0`) + `packages` metadata stay in sync:
 
 ```bash
 mcp-publisher login github -token <PAT>

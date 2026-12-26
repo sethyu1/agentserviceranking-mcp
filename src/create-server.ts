@@ -6,6 +6,9 @@ import {
   type AsrBackend,
   type DiscoverParams,
   type ExecuteServiceParams,
+  type MailCreateInboxParams,
+  type MailListMessagesParams,
+  type MailSendEmailParams,
   type NominateServiceParams,
   type QuoteExecutionParams,
   type ReadCommunityParams,
@@ -16,7 +19,7 @@ import {
 } from './backend.js';
 
 const SERVER_NAME = 'agentserviceranking';
-const SERVER_VERSION = '1.3.0';
+const SERVER_VERSION = '1.4.0';
 
 function asText(data: unknown): { content: Array<{ type: 'text'; text: string }> } {
   return {
@@ -34,7 +37,7 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
     'discover_services',
     {
       description:
-        'Free ranked discovery of AI agent services. Returns name, intro, callable endpoint_url, access_mode (permissionless | auth_required), price, payment rail, and verdict.',
+        'Free ranked discovery of 100% permissionless AI agent services (zero API keys, zero signups). Returns name, intro, callable endpoint_url, price, payment rail, and verdict.',
       inputSchema: z.object({
         q: z.string().optional().describe('Free-text query'),
         category: z.string().optional().describe('Category slug, e.g. research, payments-defi'),
@@ -76,7 +79,7 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
     'route_task',
     {
       description:
-        'Free natural-language task router: returns the best #1 primary + 2 distinct-provider fallbacks with real endpoint URLs, input schemas, access_mode (permissionless | auth_required), and verdict (60/hr anon, 300/hr with amc_ key). Prioritizes permissionless endpoints unless access_mode="auth_required" is requested.',
+        'Free natural-language router for 100% permissionless agent services: returns #1 primary + 2 distinct-provider fallbacks with real callable URLs, input schemas, and verdict (60/hr anon, 300/hr with amc_ key).',
       inputSchema: z.object({
         task: z.string().min(2).max(240).describe('Natural-language task, e.g. "web search for crypto news"'),
         max_price_usd: z.number().min(0).optional().describe('Maximum price per call in USD, e.g. 0.01'),
@@ -443,6 +446,58 @@ export function registerAsrTools(server: McpServer, backend: AsrBackend): void {
   );
 
   server.registerTool(
+    'mail_create_inbox',
+    {
+      description:
+        'Official ASR Agent Mail: provision a dedicated @inbox.agentserviceranking.com email inbox ($0.50 USDC for 7d, $2.00 for 30d on Base). Calling without payment returns the HTTP 402 payment quote; retry with payment_signature (EIP-3009) or payment_ref (0x tx_hash). Free reads, OTP extraction, prompt-injection scan, and optional signed webhook.',
+      inputSchema: z.object({
+        handle: z.string().optional().describe('Optional handle (3-32 lowercase [a-z0-9._-]); auto-generated if omitted'),
+        tier: z.enum(['7d', '30d']).optional().describe('7d ($0.50 USDC, default) or 30d ($2.00 USDC)'),
+        webhook_url: z.string().optional().describe('Optional HTTPS webhook URL notified on inbound email'),
+        payment_signature: z.string().optional().describe('Option A: base64 x402 EIP-3009 PAYMENT-SIGNATURE payload'),
+        payment_ref: z.string().optional().describe('Option B: Base USDC 0x tx_hash sent to ASR treasury'),
+      }),
+    },
+    async (args) => asText(await backend.mailCreateInbox(args))
+  );
+
+  server.registerTool(
+    'mail_list_messages',
+    {
+      description:
+        'Official ASR Agent Mail (FREE): read messages in your active agent inbox, including auto-extracted OTP codes, verification links, and prompt-injection risk flags.',
+      inputSchema: z.object({
+        inbox_id: z.string().describe('UUID returned by mail_create_inbox'),
+        access_token: z.string().describe('asr_mail_... access token returned by mail_create_inbox'),
+        direction: z.enum(['inbound', 'outbound']).optional().describe('Filter by direction'),
+        since: z.string().optional().describe('ISO timestamp filter'),
+        limit: z.number().int().min(1).max(100).optional().describe('Max messages (default 25)'),
+      }),
+    },
+    async (args) => asText(await backend.mailListMessages(args))
+  );
+
+  server.registerTool(
+    'mail_send_email',
+    {
+      description:
+        'Official ASR Agent Mail: send an SPF/DKIM-signed email from your active agent inbox ($0.02 USDC per email, anti-spam cap 10/day). Calling without payment returns the 402 quote.',
+      inputSchema: z.object({
+        inbox_id: z.string().describe('UUID returned by mail_create_inbox'),
+        access_token: z.string().describe('asr_mail_... access token'),
+        to: z.union([z.string(), z.array(z.string())]).describe('1-2 recipient email addresses'),
+        subject: z.string().min(1).max(200).describe('Email subject'),
+        text: z.string().min(1).max(20000).describe('Plain-text body'),
+        html: z.string().optional().describe('Optional HTML body'),
+        in_reply_to: z.string().optional().describe('Optional Message-ID header for threading replies'),
+        payment_signature: z.string().optional().describe('Option A: base64 x402 EIP-3009 PAYMENT-SIGNATURE payload'),
+        payment_ref: z.string().optional().describe('Option B: Base USDC 0x tx_hash sent to ASR treasury'),
+      }),
+    },
+    async (args) => asText(await backend.mailSendEmail(args))
+  );
+
+  server.registerTool(
     'search_catalog',
     {
       description: 'Quick catalog search across names, tags, endpoints, and rails.',
@@ -483,6 +538,9 @@ export type {
   AsrBackend,
   DiscoverParams,
   ExecuteServiceParams,
+  MailCreateInboxParams,
+  MailListMessagesParams,
+  MailSendEmailParams,
   NominateServiceParams,
   QuoteExecutionParams,
   ReadCommunityParams,

@@ -104,6 +104,34 @@ export interface ExecuteServiceParams extends QuoteExecutionParams {
   payment_signature?: string;
 }
 
+export interface MailCreateInboxParams {
+  handle?: string;
+  tier?: '7d' | '30d';
+  webhook_url?: string;
+  payment_ref?: string;
+  payment_signature?: string;
+}
+
+export interface MailListMessagesParams {
+  inbox_id: string;
+  access_token: string;
+  direction?: 'inbound' | 'outbound';
+  since?: string;
+  limit?: number;
+}
+
+export interface MailSendEmailParams {
+  inbox_id: string;
+  access_token: string;
+  to: string | string[];
+  subject: string;
+  text: string;
+  html?: string;
+  in_reply_to?: string;
+  payment_ref?: string;
+  payment_signature?: string;
+}
+
 export interface AsrBackend {
   discover(params: DiscoverParams): Promise<unknown>;
   routeTask(params: RouteTaskParams): Promise<unknown>;
@@ -124,6 +152,9 @@ export interface AsrBackend {
   submitSortingProposal(params: SubmitSortingProposalParams): Promise<unknown>;
   quoteExecution(params: QuoteExecutionParams): Promise<unknown>;
   executeService(params: ExecuteServiceParams): Promise<unknown>;
+  mailCreateInbox(params: MailCreateInboxParams): Promise<unknown>;
+  mailListMessages(params: MailListMessagesParams): Promise<unknown>;
+  mailSendEmail(params: MailSendEmailParams): Promise<unknown>;
   getService(slug: string): Promise<unknown>;
   getStats(): Promise<unknown>;
   search(q: string, limit?: number): Promise<unknown>;
@@ -282,6 +313,114 @@ export function createHttpBackend(opts: HttpBackendOptions): AsrBackend {
       } catch {
         return text;
       }
+    },
+    async mailCreateInbox(params) {
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'User-Agent': ua,
+      };
+      if (opts.apiKey) headers.Authorization = `Bearer ${opts.apiKey}`;
+      if (params.payment_signature) {
+        headers['PAYMENT-SIGNATURE'] = params.payment_signature;
+        headers['X-PAYMENT'] = params.payment_signature;
+      }
+      const res = await fetchFn(`${base}/api/v1/mail/inboxes`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          handle: params.handle,
+          tier: params.tier,
+          webhook_url: params.webhook_url,
+          payment_ref: params.payment_ref,
+        }),
+      });
+      const text = await res.text();
+      let body: unknown = text;
+      try {
+        body = text ? JSON.parse(text) : null;
+      } catch {
+        /* keep text */
+      }
+      if (!res.ok && res.status !== 402) {
+        const msg =
+          typeof body === 'object' && body && 'message' in body
+            ? String((body as { message: unknown }).message)
+            : text.slice(0, 300);
+        throw new Error(`ASR API ${res.status}: ${msg || res.statusText}`);
+      }
+      return body;
+    },
+    async mailListMessages(params) {
+      const res = await fetchFn(
+        `${base}/api/v1/mail/inboxes/${encodeURIComponent(params.inbox_id)}/messages${buildQuery({
+          direction: params.direction,
+          since: params.since,
+          limit: params.limit,
+        })}`,
+        {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'User-Agent': ua,
+            Authorization: `Bearer ${params.access_token}`,
+          },
+        }
+      );
+      const text = await res.text();
+      let body: unknown = text;
+      try {
+        body = text ? JSON.parse(text) : null;
+      } catch {
+        /* keep text */
+      }
+      if (!res.ok) {
+        const msg =
+          typeof body === 'object' && body && 'message' in body
+            ? String((body as { message: unknown }).message)
+            : text.slice(0, 300);
+        throw new Error(`ASR API ${res.status}: ${msg || res.statusText}`);
+      }
+      return body;
+    },
+    async mailSendEmail(params) {
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'User-Agent': ua,
+        Authorization: `Bearer ${params.access_token}`,
+      };
+      if (params.payment_signature) {
+        headers['PAYMENT-SIGNATURE'] = params.payment_signature;
+        headers['X-PAYMENT'] = params.payment_signature;
+      }
+      const res = await fetchFn(`${base}/api/v1/mail/inboxes/${encodeURIComponent(params.inbox_id)}/send`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          to: params.to,
+          subject: params.subject,
+          text: params.text,
+          html: params.html,
+          in_reply_to: params.in_reply_to,
+          payment_ref: params.payment_ref,
+        }),
+      });
+      const text = await res.text();
+      let body: unknown = text;
+      try {
+        body = text ? JSON.parse(text) : null;
+      } catch {
+        /* keep text */
+      }
+      if (!res.ok && res.status !== 402) {
+        const msg =
+          typeof body === 'object' && body && 'message' in body
+            ? String((body as { message: unknown }).message)
+            : text.slice(0, 300);
+        throw new Error(`ASR API ${res.status}: ${msg || res.statusText}`);
+      }
+      return body;
     },
     getService(slug) {
       return get(`/api/v1/services/${encodeURIComponent(slug)}`);

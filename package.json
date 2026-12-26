@@ -1,7 +1,7 @@
 {
   "name": "agentserviceranking-mcp",
-  "version": "1.3.0",
-  "description": "MCP server for Agent Service Ranking — find, route, rate, and directly execute live x402/MCP/Lightning agent services via Managed Execution Relay.",
+  "version": "1.4.0",
+  "description": "MCP server for ASR — The Permissionless Agent Service Hub & Official Agent Infrastructure (x402, open MCP, Execution Relay, Agent Mail).",
   "type": "module",
   "license": "MIT",
   "author": "Agent Service Ranking",

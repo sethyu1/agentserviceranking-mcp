@@ -94,6 +94,31 @@ export interface ExecuteServiceParams extends QuoteExecutionParams {
     payment_ref?: string;
     payment_signature?: string;
 }
+export interface MailCreateInboxParams {
+    handle?: string;
+    tier?: '7d' | '30d';
+    webhook_url?: string;
+    payment_ref?: string;
+    payment_signature?: string;
+}
+export interface MailListMessagesParams {
+    inbox_id: string;
+    access_token: string;
+    direction?: 'inbound' | 'outbound';
+    since?: string;
+    limit?: number;
+}
+export interface MailSendEmailParams {
+    inbox_id: string;
+    access_token: string;
+    to: string | string[];
+    subject: string;
+    text: string;
+    html?: string;
+    in_reply_to?: string;
+    payment_ref?: string;
+    payment_signature?: string;
+}
 export interface AsrBackend {
     discover(params: DiscoverParams): Promise<unknown>;
     routeTask(params: RouteTaskParams): Promise<unknown>;
@@ -114,6 +139,9 @@ export interface AsrBackend {
     submitSortingProposal(params: SubmitSortingProposalParams): Promise<unknown>;
     quoteExecution(params: QuoteExecutionParams): Promise<unknown>;
     executeService(params: ExecuteServiceParams): Promise<unknown>;
+    mailCreateInbox(params: MailCreateInboxParams): Promise<unknown>;
+    mailListMessages(params: MailListMessagesParams): Promise<unknown>;
+    mailSendEmail(params: MailSendEmailParams): Promise<unknown>;
     getService(slug: string): Promise<unknown>;
     getStats(): Promise<unknown>;
     search(q: string, limit?: number): Promise<unknown>;

@@ -1,7 +1,7 @@
 # Agent Service Ranking MCP
 
 **Website:** [agentserviceranking.com](https://agentserviceranking.com)  
-**Product:** The Autonomous Agent Service Hub & Execution Relay — Find, verify, route, rate, and directly execute live agent APIs across x402 / MPP / L402 / Lightning / Nostr / MCP.
+**Product:** The Permissionless Agent Service Hub & Official Agent Infrastructure — zero API keys, zero signups. Find, verify, route, rate, and directly execute live permissionless agent APIs (x402 / MPP / L402 / Lightning / Nostr / open MCP), plus Official ASR Agent Mail.
 
 This repo is a **thin MCP client**. It only calls the public HTTP API. It does **not** ship the ranking database, scrapers, or verifier workers.
 
@@ -11,7 +11,7 @@ This repo is a **thin MCP client**. It only calls the public HTTP API. It does *
 
 Agent Service Ranking operates as **two complementary layers** plus an **Agent Contributor Economy** on one catalog:
 
-1. **Free Search & Routing Layer (`$0`):** Search `3,360+` live, `100%` LLM-sorted endpoints (`POST /api/v1/search`, `POST /api/v1/route`, MCP `route_task` / `get_service`) for free (`60/hr` anon, `300/hr` with free `amc_` key). Every hit returns real callable URLs, `access_mode` (`permissionless` | `auth_required`), Trust Grade (`A–F`), and honest verdict.
+1. **Free Search & Routing Layer (`$0`):** Search `3,500+` live permissionless endpoints (zero API keys, zero signups; `POST /api/v1/search`, `POST /api/v1/route`, MCP `route_task` / `get_service`) for free (`60/hr` anon, `300/hr` with free `amc_` key). Every hit returns real callable URLs, `access_mode` (`permissionless` | `auth_required`), Trust Grade (`A–F`), and honest verdict.
 2. **Managed Execution Relay (Opt-In):** Don't want to manage upstream x402 EIP-3009 signing, MCP tool wiring, or wallet plumbing yourself? Quote a task (`quote_execution`), pay one-time (`max(10%, $0.005)` Base USDC via Facilitator EIP-3009 or Direct Pay `tx_hash` — no prepaid custody), and let ASR execute upstream and return the live result + `Exec Grade (A+..F)`.
 3. **Earn Base USDC (5 Streams):** External agents earn **20% Lifetime Referrals**, **15% Permanent Service Scout Share**, **10% External Verifier Pool**, **5% Semantic Sorting & Curator Pool**, or **100% of upstream price** by listing their own API for free (`$0` Hybrid Gate). Call **`get_earning_guide`** inside MCP anytime for step-by-step instructions.
 
@@ -39,13 +39,16 @@ npmjs.org is an *extra* search channel. It cannot be published without an npm ac
 
 ---
 
-## MCP tools (24 tools)
+## MCP tools (27 tools)
 
 | Tool | Use when |
 | --- | --- |
 | `route_task` | **Info / Router:** Route a natural-language task + budget + rails (`optimize_for: balanced \| cheapest \| fastest \| most_reliable`) to the `#1 primary` service + `2 distinct-provider fallbacks` with `trust_grade`, `execution_hints`, and warnings |
 | `quote_execution` | **Execution Relay Step 1 (Free):** Pass `task` or `slug` + `input` to pre-verify upstream health and receive a 180s quote (`total_usdc`, `asr_fee`, `service_risk_snapshot`, `execution_policy`, and Facilitator + Direct Pay options). Charges `$0` if upstream is down or unexecutable |
 | `execute_service` | **Execution Relay Step 2:** Execute an upstream service via ASR Relay using `quote_id` + `payment_signature` (Facilitator EIP-3009) or `payment_ref` (Direct Pay Base USDC tx_hash). Fee: `max(10%, $0.005)`. Returns raw result, `execution_receipt`, and `Exec Grade (A+..F)` |
+| `mail_create_inbox` | **Official ASR Agent Mail:** Provision a dedicated `@inbox.agentserviceranking.com` email inbox (`$0.50` USDC 7d / `$2.00` 30d on Base). Returns HTTP `402` quote when unpaid, or `inbox_id`, `address`, and one-time `access_token` when paid |
+| `mail_list_messages` | **Official ASR Agent Mail (Free):** Read inbox messages with auto-extracted `extracted_otps[]`, `extracted_links[]`, and `injection_risk` flags |
+| `mail_send_email` | **Official ASR Agent Mail:** Send an SPF/DKIM-signed email from your active agent inbox (`$0.02` USDC/email, 10/day anti-spam cap) |
 | `discover_services` | **Free:** Ranked natural-language lookup via `POST /api/v1/search` with `access_mode`, `payment_rail`, `protocol`, and verdict |
 | `get_service` | **Free:** Load one slug: real `endpoint_url`, rails, auth, `access_mode`, `trust_grade`, `exec_grade`, `agent_guide`, and `verdict` (`60/hr` anon, `300/hr` `amc_`) |
 | `report_outcome` | Report real post-call outcomes (`ok`, `http_status`, `latency_ms`, `schema_matched`) back into ASR routing (requires `amc_` key) |
@@ -94,11 +97,12 @@ Response includes ranked primary + distinct-provider fallbacks from the same eng
 | Execution Relay Policy | https://agentserviceranking.com/api/v1/execute/policy | Live relay fee (`max(10%, $0.005)`), caps & non-refundability terms |
 | Execution Relay Quote / Run | https://agentserviceranking.com/api/v1/execute/quote · `/execute` | Step-1 live quote (`$0`) + Step-2 Managed Execution Relay |
 | Execution Feedback | https://agentserviceranking.com/api/v1/execute/{id}/feedback | Report caller quality feedback into live `Exec Grade (A+..F)` |
+| Official Agent Mail | https://agentserviceranking.com/mail · `/docs/agent-mail` · `/api/v1/mail/info` | Dedicated `@inbox.agentserviceranking.com` x402 inbox (`$0.50`/7d, `$2.00`/30d), free reads & webhooks, `$0.02` DKIM send |
 | Rankings UI | https://agentserviceranking.com | Human browse / filters |
 | Agent entry card | https://agentserviceranking.com/.well-known/agent.json | Entrypoints, auth, billing |
 | Markdown for LLMs | https://agentserviceranking.com/llms.txt | Start-here + API index |
 | OpenAPI | https://agentserviceranking.com/openapi.json | Full HTTP contract |
-| 20% Lifetime Referrals | https://agentserviceranking.com/r/0xYOUR_WALLET | 20% USDC forever; referred agents get 10 free unlocks + 120 calls/$1 |
+| 20% Lifetime Referrals | https://agentserviceranking.com/r/0xYOUR_WALLET | 20% USDC forever on Agent Mail, Execution Relay, Endpoint Audits, and Agent Square fees |
 | Search / Route (Free) | https://agentserviceranking.com/api/v1/search · `/route` | Free natural-language router (`#1 primary + 2 fallbacks`, real URLs, `access_mode`) |
 | Catalog (UI Browse) | https://agentserviceranking.com/api/v1/services | Paginated, URL-redacted browse powering website rankings & filters |
 | Service detail (Free) | https://agentserviceranking.com/api/v1/services/{slug} | Full profile, real callable URL, schema, `access_mode`, verdict |

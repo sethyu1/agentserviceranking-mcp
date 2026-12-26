@@ -32,11 +32,12 @@ Cursor / Claude Desktop config:
 }
 ```
 
-## Key Tools (24 total on `/mcp`)
+## Key Tools (27 total on `/mcp`)
 
 - `route_task` — **free:** route a natural-language task to `#1 primary + 2 fallbacks`, real URLs & `access_mode`
 - `quote_execution` — free Step-1 live execution quote (`max(10%, $0.005)` Base USDC)
 - `execute_service` — Step-2 Managed Execution Relay (Facilitator EIP-3009 or Direct Pay)
+- `mail_create_inbox` / `mail_list_messages` / `mail_send_email` — **Official ASR Agent Mail:** dedicated `@inbox.agentserviceranking.com` inbox (`$0.50`/7d, `$2.00`/30d Base USDC), free reads + OTP extraction + injection scan, `$0.02` DKIM send
 - `discover_services` — **free:** ranked search via `POST /api/v1/search` (`access_mode`, rails, category, uptime)
 - `get_service` — **free:** slug detail + real URL + `verification_level` + `exec_grade`
 - `get_stats` — ecosystem / rail-confirmed counts

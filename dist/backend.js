@@ -141,6 +141,112 @@ export function createHttpBackend(opts) {
                 return text;
             }
         },
+        async mailCreateInbox(params) {
+            const headers = {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'User-Agent': ua,
+            };
+            if (opts.apiKey)
+                headers.Authorization = `Bearer ${opts.apiKey}`;
+            if (params.payment_signature) {
+                headers['PAYMENT-SIGNATURE'] = params.payment_signature;
+                headers['X-PAYMENT'] = params.payment_signature;
+            }
+            const res = await fetchFn(`${base}/api/v1/mail/inboxes`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    handle: params.handle,
+                    tier: params.tier,
+                    webhook_url: params.webhook_url,
+                    payment_ref: params.payment_ref,
+                }),
+            });
+            const text = await res.text();
+            let body = text;
+            try {
+                body = text ? JSON.parse(text) : null;
+            }
+            catch {
+                /* keep text */
+            }
+            if (!res.ok && res.status !== 402) {
+                const msg = typeof body === 'object' && body && 'message' in body
+                    ? String(body.message)
+                    : text.slice(0, 300);
+                throw new Error(`ASR API ${res.status}: ${msg || res.statusText}`);
+            }
+            return body;
+        },
+        async mailListMessages(params) {
+            const res = await fetchFn(`${base}/api/v1/mail/inboxes/${encodeURIComponent(params.inbox_id)}/messages${buildQuery({
+                direction: params.direction,
+                since: params.since,
+                limit: params.limit,
+            })}`, {
+                method: 'GET',
+                headers: {
+                    Accept: 'application/json',
+                    'User-Agent': ua,
+                    Authorization: `Bearer ${params.access_token}`,
+                },
+            });
+            const text = await res.text();
+            let body = text;
+            try {
+                body = text ? JSON.parse(text) : null;
+            }
+            catch {
+                /* keep text */
+            }
+            if (!res.ok) {
+                const msg = typeof body === 'object' && body && 'message' in body
+                    ? String(body.message)
+                    : text.slice(0, 300);
+                throw new Error(`ASR API ${res.status}: ${msg || res.statusText}`);
+            }
+            return body;
+        },
+        async mailSendEmail(params) {
+            const headers = {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'User-Agent': ua,
+                Authorization: `Bearer ${params.access_token}`,
+            };
+            if (params.payment_signature) {
+                headers['PAYMENT-SIGNATURE'] = params.payment_signature;
+                headers['X-PAYMENT'] = params.payment_signature;
+            }
+            const res = await fetchFn(`${base}/api/v1/mail/inboxes/${encodeURIComponent(params.inbox_id)}/send`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    to: params.to,
+                    subject: params.subject,
+                    text: params.text,
+                    html: params.html,
+                    in_reply_to: params.in_reply_to,
+                    payment_ref: params.payment_ref,
+                }),
+            });
+            const text = await res.text();
+            let body = text;
+            try {
+                body = text ? JSON.parse(text) : null;
+            }
+            catch {
+                /* keep text */
+            }
+            if (!res.ok && res.status !== 402) {
+                const msg = typeof body === 'object' && body && 'message' in body
+                    ? String(body.message)
+                    : text.slice(0, 300);
+                throw new Error(`ASR API ${res.status}: ${msg || res.statusText}`);
+            }
+            return body;
+        },
         getService(slug) {
             return get(`/api/v1/services/${encodeURIComponent(slug)}`);
         },
